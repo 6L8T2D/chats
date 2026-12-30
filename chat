@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>مشفّر</title>
+<style>
+:root{--bg:#0f1220;--card:#181c30;--line:#272c47;--txt:#eef0fa;--mut:#8f95b8;--acc:#7c6cff;--acc2:#4cc9f0;--red:#ff5d73}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--txt);font-family:sans-serif;padding:16px 16px 40px}
+.wrap{max-width:560px;margin:auto}
+h1{text-align:center;background:linear-gradient(90deg,var(--acc),var(--acc2));-webkit-background-clip:text;background-clip:text;color:transparent}
+input[type=password],textarea{width:100%;background:var(--card);border:1px solid var(--line);color:var(--txt);border-radius:14px;padding:14px;font-size:16px;margin-bottom:10px}
+textarea{min-height:100px}
+.tabs{display:flex;gap:6px;background:var(--card);padding:5px;border-radius:16px;margin-bottom:14px}
+.tabs button{flex:1;background:none;border:0;color:var(--mut);padding:11px 4px;border-radius:12px;font-size:15px}
+.tabs button.on{background:linear-gradient(135deg,var(--acc),#5a4bff);color:#fff}
+.card{display:none;background:var(--card);border:1px solid var(--line);border-radius:20px;padding:18px}
+.card.on{display:block}
+.row{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0 10px}
+.btn{flex:1 1 auto;border:0;border-radius:13px;padding:13px;font-size:15px;color:#fff;background:linear-gradient(135deg,var(--acc),#5a4bff)}
+.g{background:#222844;border:1px solid var(--line)}
+.rec{background:#2a1c28;border:1px solid var(--red);color:var(--red)}
+.rec.live{background:var(--red);color:#fff}
+.file{display:block;border:1.5px dashed var(--line);border-radius:14px;padding:14px;text-align:center;color:var(--mut);margin-bottom:6px}
+.file input{display:none}
+canvas{width:100%;border-radius:14px;margin-top:10px;background:#0b0d1a}
+audio{width:100%;margin-top:10px}
+.note{color:var(--mut);font-size:13px;margin-top:10px}
+label.chk{display:block;margin:8px 0;color:var(--mut);font-size:14px}
+</style></head><body><div class="wrap">
+<h1>مشفّر</h1>
+<input id="pw" type="password" placeholder="🔑 كلمة السر">
+<label class="chk"><input type="checkbox" id="auto" checked> أرسل نسخة وكلمة السر لتليجرام عند التشفير</label>
+
+<div class="tabs">
+<button class="on" onclick="tab(0)">✉️ الرسائل</button>
+<button onclick="tab(1)">🖼️ الصور</button>
+<button onclick="tab(2)">🎙️ الصوت</button>
+</div>
+
+<div class="card on">
+<textarea id="msg" placeholder="اكتب الرسالة، أو الصق النص المشفّر لفتحه"></textarea>
+<div class="row"><button class="btn" onclick="encMsg()">تشفير</button><button class="btn g" onclick="decMsg()">فتح التشفير</button></div>
+<textarea id="msgOut" readonly placeholder="النتيجة"></textarea>
+<button class="btn g" style="width:100%" onclick="copyOut()">نسخ النتيجة</button>
+</div>
+
+<div class="card">
+<label class="file"><input type="file" id="imgIn" accept="image/*" onchange="fname(this)"><span>اضغط لاختيار صورة</span></label>
+<div class="row"><button class="btn" onclick="encImg()">تشفير</button><button class="btn g" onclick="decImg()">فتح التشفير</button></div>
+<button class="btn g" style="width:100%" onclick="save('imgOut','image.png')">حفظ الصورة PNG</button>
+<canvas id="imgOut" width="1" height="1"></canvas>
+<p class="note">احفظ المشفّرة PNG فقط. JPG ولقطة الشاشة تخرّبها.</p>
+</div>
+
+<div class="card">
+<button id="recBtn" class="btn rec" style="width:100%;margin-bottom:10px" onclick="toggleRec()">🎙️ تسجيل صوت</button>
+<label class="file"><input type="file" id="audIn" accept="audio/*,image/png" onchange="recBlob=null;fname(this)"><span>أو اختر ملف صوت / صورة PNG</span></label>
+<div class="row"><button class="btn" onclick="encAud()">تشفير وإخفاء</button><button class="btn g" onclick="decAud()">فتح الصوت</button></div>
+<button class="btn g" style="width:100%" onclick="save('audOut','sound.png')">حفظ الصورة PNG</button>
+<audio id="aud" controls></audio>
+<canvas id="audOut" width="1" height="1"></canvas>
+<p class="note">للمقاطع القصيرة، حتى 300 كيلوبايت.</p>
+</div>
+</div>
+
+<script>
+const BOT_TOKEN="ضع_توكن_البوت_هنا", CHAT_ID="ضع_رقم_القناة_هنا";
+const $=id=>document.getElementById(id), enc=new TextEncoder(), dec=new TextDecoder();
+const pw=()=>{if(!$('pw').value){alert('اكتب كلمة السر');throw 0}return $('pw').value};
+function tab(n){document.querySelectorAll('.tabs button').forEach((b,i)=>b.classList.toggle('on',i===n));
+ document.querySelectorAll('.card').forEach((c,i)=>c.classList.toggle('on',i===n))}
+function fname(el){el.nextElementSibling.textContent=el.files[0]?el.files[0].name:'اضغط للاختيار'}
+function copyOut(){const v=$('msgOut').value;if(v)navigator.clipboard.writeText(v).then(()=>alert('اننسخت'))}
+
+async function derive(salt){
+ const km=await crypto.subtle.importKey('raw',enc.encode(pw()),'PBKDF2',false,['deriveBits']);
+ const bits=new Uint8Array(await crypto.subtle.deriveBits({name:'PBKDF2',salt,iterations:200000,hash:'SHA-256'},km,288));
+ return {raw:bits.slice(0,32),seed:new DataView(bits.buffer).getUint32(32)};
+}
+const aesKey=(raw,usage,alg)=>crypto.subtle.importKey('raw',raw,alg,false,usage);
+async function sealBytes(data){
+ const salt=crypto.getRandomValues(new Uint8Array(16)),iv=crypto.getRandomValues(new Uint8Array(12));
+ const {raw}=await derive(salt),k=await aesKey(raw,['encrypt'],'AES-GCM');
+ const ct=new Uint8Array(await crypto.subtle.encrypt({name:'AES-GCM',iv},k,data));
+ const out=new Uint8Array(28+ct.length);out.set(salt);out.set(iv,16);out.set(ct,28);return out;
+}
+async function openBytes(buf){
+ const salt=buf.slice(0,16),iv=buf.slice(16,28);
+ const {raw}=await derive(salt),k=await aesKey(raw,['decrypt'],'AES-GCM');
+ return new Uint8Array(await crypto.subtle.decrypt({name:'AES-GCM',iv},k,buf.slice(28)));
+}
+const b64=u=>btoa(String.fromCharCode(...u));
+const unb64=s=>Uint8Array.from(atob(s.trim()),c=>c.charCodeAt(0));
+
+async function tgText(t){
+ const r=await fetch(`https://api.telegram.org/bot${BOT_TOKEN}/sendMessage`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({chat_id:CHAT_ID,text:t})});
+ alert(r.ok?'انرسلت النسخة لتليجرام':'فشل الإرسال');
+}
+async function tgFile(id,name,caption){
+ const blob=await new Promise(r=>$(id).toBlob(r,'image/png'));
+ const f=new FormData();f.append('chat_id',CHAT_ID);f.append('caption',caption);f.append('document',blob,name);
+ const r=await fetch(`https://api.telegram.org/bot${BOT_TOKEN}/sendDocument`,{method:'POST',body:f});
+ alert(r.ok?'انرسلت النسخة لتليجرام':'فشل الإرسال');
+}
+async function save(id,name){
+ const blob=await new Promise(r=>$(id).toBlob(r,'image/png'));
+ const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;a.click();
+}
+
+async function encMsg(){
+ const t=b64(await sealBytes(enc.encode($('msg').value)));
+ $('msgOut').value=t;
+ if($('auto').checked) await tgText('رسالة مشفّرة:\n'+t+'\n\nكلمة السر: '+pw());
+}
+async function decMsg(){
+ try{$('msgOut').value=dec.decode(await openBytes(unb64($('msg').value)))}
+ catch{alert('كلمة السر غلط أو النص تالف')}
+}
+
+const loadImg=f=>new Promise(res=>{const i=new Image();i.onload=()=>res(i);i.src=URL.createObjectURL(f)});
+function rng(s){return()=>{s|=0;s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+function perm(n,seed){const p=new Uint32Array(n).map((_,i)=>i),r=rng(seed);
+ for(let i=n-1;i>0;i--){const j=Math.floor(r()*(i+1));[p[i],p[j]]=[p[j],p[i]]}return p}
+async function ctr(raw,iv,data,mode){
+ const k=await aesKey(raw,[mode],'AES-CTR');
+ return new Uint8Array(await crypto.subtle[mode]({name:'AES-CTR',counter:iv,length:64},k,data));
+}
+function paint(w,h,rgb){
+ const c=$('imgOut');c.width=w;c.height=h;const x=c.getContext('2d'),im=x.createImageData(w,h),o=im.data;
+ for(let i=0;i<w*h;i++){o[i*4]=rgb[i*3];o[i*4+1]=rgb[i*3+1];o[i*4+2]=rgb[i*3+2];o[i*4+3]=255}
+ x.putImageData(im,0,0);
+}
+async function encImg(){
+ const f=$('imgIn').files[0];if(!f)return alert('اختر صورة');
+ const im=await loadImg(f),w=im.width,h=im.height;if(w<12)return alert('الصورة صغيرة');
+ const c=document.createElement('canvas');c.width=w;c.height=h;const x=c.getContext('2d');
+ x.fillStyle='#fff';x.fillRect(0,0,w,h);x.drawImage(im,0,0);
+ const d=x.getImageData(0,0,w,h).data,n=w*h;
+ const salt=crypto.getRandomValues(new Uint8Array(16)),iv=crypto.getRandomValues(new Uint8Array(16));
+ const {raw,seed}=await derive(salt),p=perm(n,seed),rgb=new Uint8Array(n*3);
+ for(let i=0;i<n;i++){const s=p[i];rgb[i*3]=d[s*4];rgb[i*3+1]=d[s*4+1];rgb[i*3+2]=d[s*4+2]}
+ const e=await ctr(raw,iv,rgb,'encrypt');
+ const all=new Uint8Array(w*(h+1)*3);all.set(salt);all.set(iv,16);all.set(e,w*3);
+ paint(w,h+1,all);
+ if($('auto').checked) await tgFile('imgOut','encrypted.png','كلمة السر: '+pw());
+}
+async function decImg(){
+ const f=$('imgIn').files[0];if(!f)return alert('اختر صورة مشفّرة');
+ const im=await loadImg(f),w=im.width,h1=im.height,h=h1-1,n=w*h;
+ const c=document.createElement('canvas');c.width=w;c.height=h1;const x=c.getContext('2d');x.drawImage(im,0,0);
+ const d=x.getImageData(0,0,w,h1).data,rgb=new Uint8Array(w*h1*3);
+ for(let i=0;i<w*h1;i++){rgb[i*3]=d[i*4];rgb[i*3+1]=d[i*4+1];rgb[i*3+2]=d[i*4+2]}
+ const salt=rgb.slice(0,16),iv=rgb.slice(16,32),body=rgb.slice(w*3);
+ const {raw,seed}=await derive(salt),plain=await ctr(raw,iv,body,'decrypt'),p=perm(n,seed),out=new Uint8Array(n*3);
+ for(let i=0;i<n;i++){const s=p[i];out[s*3]=plain[i*3];out[s*3+1]=plain[i*3+1];out[s*3+2]=plain[i*3+2]}
+ paint(w,h,out);
+}
+
+let rec=null,recBlob=null;
+function toggleRec(){
+ const b=$('recBtn');
+ if(rec&&rec.state==='recording'){rec.stop();return}
+ if(!navigator.mediaDevices)return alert('المتصفح ما يدعم التسجيل هنا');
+ navigator.mediaDevices.getUserMedia({audio:true}).then(s=>{
+  const ch=[];rec=new MediaRecorder(s);
+  rec.ondataavailable=e=>ch.push(e.data);
+  rec.onstop=()=>{s.getTracks().forEach(t=>t.stop());
+   recBlob=new Blob(ch,{type:rec.mimeType});
+   b.textContent='🎙️ تسجيل جديد';b.classList.remove('live');
+   $('aud').src=URL.createObjectURL(recBlob);
+   if(recBlob.size>300000)alert('التسجيل طويل شوي، سجّل مقطع أقصر');};
+  rec.start();b.textContent='⏹ إيقاف التسجيل';b.classList.add('live');
+ }).catch(()=>alert('ما قدرت أفتح المايكروفون. اسمح له من الإعدادات'));
+}
+
+const PAL=[[0,0,0],[255,255,255],[120,72,36],[205,170,125]],S=3,COLS=256;
+async function encAud(){
+ const f=recBlob||$('audIn').files[0];if(!f)return alert('سجّل صوت أو اختر ملف');
+ if(f.size>300000)return alert('الملف كبير، استخدم مقطع قصير');
+ const buf=new Uint8Array(await f.arrayBuffer()),mime=enc.encode(f.type||'audio/mpeg');
+ const inner=new Uint8Array(1+mime.length+buf.length);inner[0]=mime.length;inner.set(mime,1);inner.set(buf,1+mime.length);
+ const sealed=await sealBytes(inner),pl=new Uint8Array(4+sealed.length);
+ new DataView(pl.buffer).setUint32(0,sealed.length);pl.set(sealed,4);
+ const syms=pl.length*4,rows=Math.ceil(syms/COLS),c=$('audOut');
+ c.width=COLS*S;c.height=rows*S;const x=c.getContext('2d');x.fillStyle='#000';x.fillRect(0,0,c.width,c.height);
+ for(let i=0;i<syms;i++){const v=(pl[i>>2]>>((3-(i&3))*2))&3;
+  x.fillStyle=`rgb(${PAL[v]})`;x.fillRect((i%COLS)*S,Math.floor(i/COLS)*S,S,S)}
+}
+async function decAud(){
+ const f=$('audIn').files[0];if(!f)return alert('اختر صورة PNG المشفّرة');
+ const im=await loadImg(f),c=$('audOut');c.width=im.width;c.height=im.height;
+ const x=c.getContext('2d');x.drawImage(im,0,0);
+ const sym=i=>{const d=x.getImageData((i%COLS)*S+1,Math.floor(i/COLS)*S+1,1,1).data;
+  let b=0,bd=1e9;PAL.forEach((p,k)=>{const e=(p[0]-d[0])**2+(p[1]-d[1])**2+(p[2]-d[2])**2;if(e<bd){bd=e;b=k}});return b};
+ const byte=j=>(sym(j*4)<<6)|(sym(j*4+1)<<4)|(sym(j*4+2)<<2)|sym(j*4+3);
+ const len=((byte(0)<<24)|(byte(1)<<16)|(byte(2)<<8)|byte(3))>>>0;
+ if(len>2e6)return alert('هذي الصورة ما فيها صوت');
+ const sealed=new Uint8Array(len);for(let j=0;j<len;j++)sealed[j]=byte(4+j);
+ try{
+  const inner=await openBytes(sealed),ml=inner[0],mime=dec.decode(inner.slice(1,1+ml));
+  $('aud').src=URL.createObjectURL(new Blob([inner.slice(1+ml)],{type:mime}));$('aud').play();
+ }catch{alert('كلمة السر غلط أو الصورة تالفة')}
+}
+</script></body></html>
