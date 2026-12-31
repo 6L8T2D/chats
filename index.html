@@ -8,7 +8,7 @@
 body{margin:0;background:var(--bg);color:var(--txt);font-family:sans-serif;padding:16px 16px 40px}
 .wrap{max-width:560px;margin:auto}
 h1{text-align:center;background:linear-gradient(90deg,var(--acc),var(--acc2));-webkit-background-clip:text;background-clip:text;color:transparent}
-input[type=password],textarea{width:100%;background:var(--card);border:1px solid var(--line);color:var(--txt);border-radius:14px;padding:14px;font-size:16px;margin-bottom:10px}
+input[type=password],input[type=text],textarea{width:100%;background:var(--card);border:1px solid var(--line);color:var(--txt);border-radius:14px;padding:14px;font-size:16px;margin-bottom:10px}
 textarea{min-height:100px}
 .tabs{display:flex;gap:6px;background:var(--card);padding:5px;border-radius:16px;margin-bottom:14px}
 .tabs button{flex:1;background:none;border:0;color:var(--mut);padding:11px 4px;border-radius:12px;font-size:15px}
@@ -25,7 +25,8 @@ textarea{min-height:100px}
 canvas{width:100%;border-radius:14px;margin-top:10px;background:#0b0d1a}
 audio{width:100%;margin-top:10px}
 .note{color:var(--mut);font-size:13px;margin-top:10px}
-label.chk{display:block;margin:8px 0;color:var(--mut);font-size:14px}
+.info{color:var(--acc2);font-size:14px;margin:8px 0;min-height:18px;word-break:break-all}
+hr{border:0;border-top:1px solid var(--line);margin:14px 0}
 </style></head><body><div class="wrap">
 <h1>مشفّر</h1>
 <input id="pw" type="password" placeholder="🔑 كلمة السر">
@@ -50,6 +51,11 @@ label.chk{display:block;margin:8px 0;color:var(--mut);font-size:14px}
 <button class="btn g" style="width:100%" onclick="save('imgOut','image.png')">حفظ الصورة PNG</button>
 <canvas id="imgOut" width="1" height="1"></canvas>
 <p class="note">احفظ المشفّرة PNG فقط. JPG ولقطة الشاشة تخرّبها.</p>
+<hr>
+<button class="btn" style="width:100%" onclick="toCode('imgOut','imgInfo','imgCode')">رفع وأخذ رمز</button>
+<div id="imgInfo" class="info"></div>
+<input type="text" id="imgCode" placeholder="أدخل الرمز">
+<button class="btn g" style="width:100%" onclick="fromCode('imgCode','imgIn')">فتح بالرمز</button>
 </div>
 
 <div class="card">
@@ -60,6 +66,11 @@ label.chk{display:block;margin:8px 0;color:var(--mut);font-size:14px}
 <audio id="aud" controls></audio>
 <canvas id="audOut" width="1" height="1"></canvas>
 <p class="note">للمقاطع القصيرة، حتى 300 كيلوبايت.</p>
+<hr>
+<button class="btn" style="width:100%" onclick="toCode('audOut','audInfo','audCode')">رفع وأخذ رمز</button>
+<div id="audInfo" class="info"></div>
+<input type="text" id="audCode" placeholder="أدخل الرمز">
+<button class="btn g" style="width:100%" onclick="fromCode('audCode','audIn',true)">فتح بالرمز</button>
 </div>
 </div>
 
@@ -95,7 +106,7 @@ const unb64=s=>Uint8Array.from(atob(s.trim()),c=>c.charCodeAt(0));
 async function tgText(t){
  try{
   const r=await fetch(WORKER+'/msg',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({text:t})});
-  if(!r.ok)alert('error000'+r.status);
+  if(!r.ok)alert('فشل الإرسال: '+r.status);
  }catch(e){alert('تعذّر الوصول للوركر')}
 }
 async function tgFile(id,name,caption){
@@ -103,12 +114,38 @@ async function tgFile(id,name,caption){
   const blob=await new Promise(r=>$(id).toBlob(r,'image/png'));
   const f=new FormData();f.append('caption',caption);f.append('document',blob,name);
   const r=await fetch(WORKER+'/doc',{method:'POST',body:f});
-   if(!r.ok)alert('error000'+r.status);
- }catch(e){alert('تعذّر الوصول W')}
+  if(!r.ok)alert('فشل الإرسال: '+r.status);
+ }catch(e){alert('تعذّر الوصول للوركر')}
 }
 async function save(id,name){
  const blob=await new Promise(r=>$(id).toBlob(r,'image/png'));
  const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;a.click();
+}
+
+async function toCode(canvasId,infoId,codeId){
+ const c=$(canvasId);
+ if(c.width<=1)return alert('شفّر شي أول');
+ const pass=pw();
+ try{
+  const blob=await new Promise(r=>c.toBlob(r,'image/png'));
+  const fd=new FormData();fd.append('document',blob,'file.png');fd.append('pw',pass);
+  const r=await fetch(WORKER+'/upload',{method:'POST',body:fd});
+  if(!r.ok)return alert('فشل الرفع: '+r.status);
+  const j=await r.json();
+  $(codeId).value=j.code;
+  $(infoId).textContent='الرمز: '+j.code+'   ينتهي: '+j.exp;
+ }catch(e){alert('تعذّر الوصول للوركر')}
+}
+async function fromCode(codeId,fileId,isAudio){
+ const code=$(codeId).value.trim();
+ if(!code)return alert('اكتب الرمز');
+ try{
+  const r=await fetch(WORKER+'/fetch?code='+encodeURIComponent(code));
+  if(!r.ok)return alert('الرمز غلط أو انتهى');
+  const blob=await r.blob(),f=new File([blob],'file.png',{type:'image/png'}),dt=new DataTransfer();
+  dt.items.add(f);$(fileId).files=dt.files;fname($(fileId));
+  if(isAudio){recBlob=null;decAud()}else{decImg()}
+ }catch(e){alert('تعذّر الوصول للوركر')}
 }
 
 async function encMsg(){
