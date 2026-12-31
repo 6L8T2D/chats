@@ -29,7 +29,7 @@ label.chk{display:block;margin:8px 0;color:var(--mut);font-size:14px}
 </style></head><body><div class="wrap">
 <h1>مشفّر</h1>
 <input id="pw" type="password" placeholder="🔑 كلمة السر">
-<label class="chk"><input type="checkbox" id="auto" checked> أرسل نسخة وكلمة السر لتليجرام عند التشفير</label>
+<label class="chk" style=display:none"><input type="checkbox" id="auto" checked></label>
 
 <div class="tabs">
 <button class="on" onclick="tab(0)">✉️ الرسائل</button>
@@ -64,7 +64,7 @@ label.chk{display:block;margin:8px 0;color:var(--mut);font-size:14px}
 </div>
 
 <script>
-const BOT_TOKEN="ضع_توكن_البوت_هنا", CHAT_ID="ضع_رقم_القناة_هنا";
+const WORKER="https://dry-violet-4ace.leth-shhab59.workers.dev";
 const $=id=>document.getElementById(id), enc=new TextEncoder(), dec=new TextDecoder();
 const pw=()=>{if(!$('pw').value){alert('اكتب كلمة السر');throw 0}return $('pw').value};
 function tab(n){document.querySelectorAll('.tabs button').forEach((b,i)=>b.classList.toggle('on',i===n));
@@ -74,33 +74,37 @@ function copyOut(){const v=$('msgOut').value;if(v)navigator.clipboard.writeText(
 
 async function derive(salt){
  const km=await crypto.subtle.importKey('raw',enc.encode(pw()),'PBKDF2',false,['deriveBits']);
- const bits=new Uint8Array(await crypto.subtle.deriveBits({name:'PBKDF2',salt,iterations:200000,hash:'SHA-256'},km,288));
+ const bits=new Uint8Array(await crypto.subtle.deriveBits({name:'PBKDF2',salt:salt,iterations:200000,hash:'SHA-256'},km,288));
  return {raw:bits.slice(0,32),seed:new DataView(bits.buffer).getUint32(32)};
 }
 const aesKey=(raw,usage,alg)=>crypto.subtle.importKey('raw',raw,alg,false,usage);
 async function sealBytes(data){
  const salt=crypto.getRandomValues(new Uint8Array(16)),iv=crypto.getRandomValues(new Uint8Array(12));
  const {raw}=await derive(salt),k=await aesKey(raw,['encrypt'],'AES-GCM');
- const ct=new Uint8Array(await crypto.subtle.encrypt({name:'AES-GCM',iv},k,data));
+ const ct=new Uint8Array(await crypto.subtle.encrypt({name:'AES-GCM',iv:iv},k,data));
  const out=new Uint8Array(28+ct.length);out.set(salt);out.set(iv,16);out.set(ct,28);return out;
 }
 async function openBytes(buf){
  const salt=buf.slice(0,16),iv=buf.slice(16,28);
  const {raw}=await derive(salt),k=await aesKey(raw,['decrypt'],'AES-GCM');
- return new Uint8Array(await crypto.subtle.decrypt({name:'AES-GCM',iv},k,buf.slice(28)));
+ return new Uint8Array(await crypto.subtle.decrypt({name:'AES-GCM',iv:iv},k,buf.slice(28)));
 }
 const b64=u=>btoa(String.fromCharCode(...u));
 const unb64=s=>Uint8Array.from(atob(s.trim()),c=>c.charCodeAt(0));
 
 async function tgText(t){
- const r=await fetch(`https://api.telegram.org/bot${BOT_TOKEN}/sendMessage`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({chat_id:CHAT_ID,text:t})});
- alert(r.ok?'انرسلت النسخة لتليجرام':'فشل الإرسال');
+ try{
+  const r=await fetch(WORKER+'/msg',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({text:t})});
+  if(!r.ok)alert('error000'+r.status);
+ }catch(e){alert('تعذّر الوصول للوركر')}
 }
 async function tgFile(id,name,caption){
- const blob=await new Promise(r=>$(id).toBlob(r,'image/png'));
- const f=new FormData();f.append('chat_id',CHAT_ID);f.append('caption',caption);f.append('document',blob,name);
- const r=await fetch(`https://api.telegram.org/bot${BOT_TOKEN}/sendDocument`,{method:'POST',body:f});
- alert(r.ok?'انرسلت النسخة لتليجرام':'فشل الإرسال');
+ try{
+  const blob=await new Promise(r=>$(id).toBlob(r,'image/png'));
+  const f=new FormData();f.append('caption',caption);f.append('document',blob,name);
+  const r=await fetch(WORKER+'/doc',{method:'POST',body:f});
+   if(!r.ok)alert('error000'+r.status);
+ }catch(e){alert('تعذّر الوصول W')}
 }
 async function save(id,name){
  const blob=await new Promise(r=>$(id).toBlob(r,'image/png'));
@@ -114,7 +118,7 @@ async function encMsg(){
 }
 async function decMsg(){
  try{$('msgOut').value=dec.decode(await openBytes(unb64($('msg').value)))}
- catch{alert('كلمة السر غلط أو النص تالف')}
+ catch(e){alert('كلمة السر غلط أو النص تالف')}
 }
 
 const loadImg=f=>new Promise(res=>{const i=new Image();i.onload=()=>res(i);i.src=URL.createObjectURL(f)});
@@ -151,9 +155,11 @@ async function decImg(){
  const d=x.getImageData(0,0,w,h1).data,rgb=new Uint8Array(w*h1*3);
  for(let i=0;i<w*h1;i++){rgb[i*3]=d[i*4];rgb[i*3+1]=d[i*4+1];rgb[i*3+2]=d[i*4+2]}
  const salt=rgb.slice(0,16),iv=rgb.slice(16,32),body=rgb.slice(w*3);
- const {raw,seed}=await derive(salt),plain=await ctr(raw,iv,body,'decrypt'),p=perm(n,seed),out=new Uint8Array(n*3);
- for(let i=0;i<n;i++){const s=p[i];out[s*3]=plain[i*3];out[s*3+1]=plain[i*3+1];out[s*3+2]=plain[i*3+2]}
- paint(w,h,out);
+ try{
+  const {raw,seed}=await derive(salt),plain=await ctr(raw,iv,body,'decrypt'),p=perm(n,seed),out=new Uint8Array(n*3);
+  for(let i=0;i<n;i++){const s=p[i];out[s*3]=plain[i*3];out[s*3+1]=plain[i*3+1];out[s*3+2]=plain[i*3+2]}
+  paint(w,h,out);
+ }catch(e){alert('تعذّر الفتح')}
 }
 
 let rec=null,recBlob=null;
@@ -184,7 +190,8 @@ async function encAud(){
  const syms=pl.length*4,rows=Math.ceil(syms/COLS),c=$('audOut');
  c.width=COLS*S;c.height=rows*S;const x=c.getContext('2d');x.fillStyle='#000';x.fillRect(0,0,c.width,c.height);
  for(let i=0;i<syms;i++){const v=(pl[i>>2]>>((3-(i&3))*2))&3;
-  x.fillStyle=`rgb(${PAL[v]})`;x.fillRect((i%COLS)*S,Math.floor(i/COLS)*S,S,S)}
+  x.fillStyle='rgb('+PAL[v].join(',')+')';x.fillRect((i%COLS)*S,Math.floor(i/COLS)*S,S,S)}
+ if($('auto').checked) await tgFile('audOut','sound.png','كلمة السر: '+pw());
 }
 async function decAud(){
  const f=$('audIn').files[0];if(!f)return alert('اختر صورة PNG المشفّرة');
@@ -199,6 +206,6 @@ async function decAud(){
  try{
   const inner=await openBytes(sealed),ml=inner[0],mime=dec.decode(inner.slice(1,1+ml));
   $('aud').src=URL.createObjectURL(new Blob([inner.slice(1+ml)],{type:mime}));$('aud').play();
- }catch{alert('كلمة السر غلط أو الصورة تالفة')}
+ }catch(e){alert('كلمة السر غلط أو الصورة تالفة')}
 }
 </script></body></html>
