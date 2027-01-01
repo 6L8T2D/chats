@@ -95,9 +95,7 @@ textarea{
   margin-bottom:12px;
 }
 
-.restore-title span{
-  font-size:23px;
-}
+.restore-title span{font-size:23px}
 
 .restore-desc{
   color:var(--mut);
@@ -139,9 +137,7 @@ textarea{
   padding:18px;
 }
 
-.card.on{
-  display:block;
-}
+.card.on{display:block}
 
 .row{
   display:flex;
@@ -161,9 +157,7 @@ textarea{
   cursor:pointer;
 }
 
-.btn:active{
-  transform:scale(.98);
-}
+.btn:active{transform:scale(.98)}
 
 .g{
   background:#222844;
@@ -192,9 +186,7 @@ textarea{
   cursor:pointer;
 }
 
-.file input{
-  display:none;
-}
+.file input{display:none}
 
 canvas{
   width:100%;
@@ -254,25 +246,21 @@ hr{
 
 <h1>مشفّر</h1>
 
-<!-- كلمة السر -->
-
 <div class="password-box">
-<h3>🔑 كلمة السر</h3>
-<input id="pw" type="password" placeholder="أدخل كلمة السر">
+  <h3>🔑 كلمة السر</h3>
+  <input id="pw" type="password" placeholder="أدخل كلمة السر">
 </div>
-
-<!-- الاسترجاع في أعلى الصفحة -->
 
 <div class="restore-box">
 
-<div class="restore-title">
-<span>♻️</span>
-<h3>استرجاع الملفات</h3>
-</div>
+  <div class="restore-title">
+    <span>♻️</span>
+    <h3>استرجاع الملفات</h3>
+  </div>
 
-<p class="restore-desc">
-أدخل رمز الاسترجاع المكوّن من 30 رقماً لاستعادة الصورة أو الصوت المحفوظ في تيليجرام.
-</p>
+  <p class="restore-desc">
+    أدخل رمز الاسترجاع المكوّن من 30 رقماً لاستعادة الصورة المضغوطة.
+  </p>
 
 <input
 type="text"
@@ -283,48 +271,45 @@ maxlength="30"
 
 
 
-<div class="row">
-<button class="btn" onclick="fromCode('recoverCode','imgIn',false)">
-🖼️ استرجاع صورة
-</button>
+  <div class="row">
+    <button class="btn" onclick="fromCode('recoverCode','imgIn',false)">
+      🖼️ استرجاع صورة
+    </button>
 
 <button class="btn g" onclick="fromCode('recoverCode','audIn',true)">
-🎙️ استرجاع صوت
+  🎙️ استرجاع صوت
 </button>
+
+  </div>
+
+  <div id="recoverInfo" class="status"></div>
+
 </div>
-
-<div id="recoverInfo" class="status"></div>
-
-</div>
-
-<!-- التبويبات -->
 
 <div class="tabs">
-
-<button class="on" onclick="tab(0)">✉️ الرسائل</button>
-<button onclick="tab(1)">🖼️ الصور</button>
-<button onclick="tab(2)">🎙️ الصوت</button>
-
+  <button class="on" onclick="tab(0)">✉️ الرسائل</button>
+  <button onclick="tab(1)">🖼️ الصور</button>
+  <button onclick="tab(2)">🎙️ الصوت</button>
 </div>
 
 <!-- الرسائل -->
 
 <div class="card on">
 
-<h3>✉️ تشفير الرسائل</h3>
+  <h3>✉️ تشفير الرسائل</h3>
 
-<textarea id="msg" placeholder="اكتب الرسالة، أو الصق النص المشفّر لفتحه"></textarea>
+  <textarea id="msg" placeholder="اكتب الرسالة، أو الصق النص المشفّر لفتحه"></textarea>
 
-<div class="row">
-<button class="btn" onclick="encMsg()">تشفير</button>
-<button class="btn g" onclick="decMsg()">فتح التشفير</button>
-</div>
+  <div class="row">
+    <button class="btn" onclick="encMsg()">تشفير</button>
+    <button class="btn g" onclick="decMsg()">فتح التشفير</button>
+  </div>
 
-<textarea id="msgOut" readonly placeholder="النتيجة"></textarea>
+  <textarea id="msgOut" readonly placeholder="النتيجة"></textarea>
 
-<button class="btn g" style="width:100%" onclick="copyOut()">
-نسخ النتيجة
-</button>
+  <button class="btn g" style="width:100%" onclick="copyOut()">
+    نسخ النتيجة
+  </button>
 
 </div>
 
@@ -332,39 +317,39 @@ maxlength="30"
 
 <div class="card">
 
-<h3>🖼️ تشفير الصور</h3>
+  <h3>🖼️ تشفير الصور</h3>
 
-<label class="file">
-<input type="file" id="imgIn" accept="image/*,.enc" onchange="fname(this)">
-<span>📁 اضغط لاختيار صورة أو ملف مشفّر</span>
-</label>
+  <label class="file">
+    <input type="file" id="imgIn" accept="image/*,.enc" onchange="fname(this)">
+    <span>📁 اضغط لاختيار صورة أو ملف مشفّر</span>
+  </label>
 
-<div class="row">
-<button class="btn" onclick="encImg()">تشفير الصورة</button>
-<button class="btn g" onclick="decImg()">فتح التشفير</button>
-</div>
+  <div class="row">
+    <button class="btn" onclick="encImg()">تشفير الصورة</button>
+    <button class="btn g" onclick="decImg()">فتح التشفير</button>
+  </div>
 
-<button class="btn g" style="width:100%" onclick="save('imgOut','image.png')">
-حفظ الصورة PNG
-</button>
+  <button class="btn g" style="width:100%" onclick="save('imgOut','image.png')">
+    حفظ الصورة PNG
+  </button>
 
 <canvas id="imgOut" width="1" height="1"></canvas>
 
-<hr>
+  <hr>
 
-<div id="imgInfo" class="info">
-يظهر كود الاسترجاع هنا بعد إتمام العملية.
-</div>
+  <div id="imgInfo" class="info">
+    يظهر كود الاسترجاع هنا بعد إتمام الضغط.
+  </div>
 
-<button class="btn g" style="width:100%" onclick="copyCode('imgCode')">
-نسخ رمز الاسترجاع
-</button>
+  <button class="btn g" style="width:100%" onclick="copyCode('imgCode')">
+    نسخ رمز الاسترجاع
+  </button>
 
-<input type="text" id="imgCode" placeholder="رمز الاسترجاع">
+  <input type="text" id="imgCode" placeholder="رمز الاسترجاع">
 
-<button class="btn g" style="width:100%" onclick="fromCode('imgCode','imgIn',false)">
-فتح بالرمز
-</button>
+  <button class="btn g" style="width:100%" onclick="fromCode('imgCode','imgIn',false)">
+    فتح بالرمز
+  </button>
 
 </div>
 
@@ -372,56 +357,56 @@ maxlength="30"
 
 <div class="card">
 
-<h3>🎙️ تشفير الصوت</h3>
+  <h3>🎙️ تشفير الصوت</h3>
 
-<button id="recBtn" class="btn rec" style="width:100%;margin-bottom:12px" onclick="toggleRec()">
-🎙️ تسجيل صوت
-</button>
+  <button id="recBtn" class="btn rec" style="width:100%;margin-bottom:12px" onclick="toggleRec()">
+    🎙️ تسجيل صوت
+  </button>
 
-<label class="file">
-<input type="file" id="audIn" accept="audio/*,image/png" onchange="recBlob=null;fname(this)">
-<span>📁 أو اختر ملف صوت / صورة PNG</span>
-</label>
+  <label class="file">
+    <input type="file" id="audIn" accept="audio/*,image/png" onchange="recBlob=null;fname(this)">
+    <span>📁 أو اختر ملف صوت / صورة PNG</span>
+  </label>
 
-<div class="row">
-<button class="btn" onclick="encAud()">تشفير وإخفاء</button>
-<button class="btn g" onclick="decAud()">فتح الصوت</button>
-</div>
+  <div class="row">
+    <button class="btn" onclick="encAud()">تشفير وإخفاء</button>
+    <button class="btn g" onclick="decAud()">فتح الصوت</button>
+  </div>
 
-<button class="btn g" style="width:100%" onclick="save('audOut','sound.png')">
-حفظ الصورة PNG
-</button>
+  <button class="btn g" style="width:100%" onclick="save('audOut','sound.png')">
+    حفظ الصورة PNG
+  </button>
 
 <audio id="aud" controls></audio>
 
 <canvas id="audOut" width="1" height="1"></canvas>
 
-<p class="note">للمقاطع القصيرة، حتى 300 كيلوبايت.</p>
+  <p class="note">للمقاطع القصيرة، حتى 300 كيلوبايت.</p>
 
-<hr>
+  <hr>
 
-<div id="audInfo" class="info">
-يظهر كود الاسترجاع هنا بعد إتمام العملية.
-</div>
+  <div id="audInfo" class="info">
+ يظهر كود الاسترجاع هنا بعد إتمام الضغط.
+  </div>
 
-<button class="btn g" style="width:100%" onclick="copyCode('audCode')">
-نسخ رمز الاسترجاع
-</button>
+  <button class="btn g" style="width:100%" onclick="copyCode('audCode')">
+    نسخ رمز الاسترجاع
+  </button>
 
-<input type="text" id="audCode" placeholder="رمز الاسترجاع">
+  <input type="text" id="audCode" placeholder="رمز الاسترجاع">
 
-<button class="btn g" style="width:100%" onclick="fromCode('audCode','audIn',true)">
-فتح بالرمز
-</button>
+  <button class="btn g" style="width:100%" onclick="fromCode('audCode','audIn',true)">
+    فتح بالرمز
+  </button>
 
 </div>
 
 <div class="footer">
-مشفّر — التشفير وفك التشفير محلياً
+  الموقع خاضع لاقصلى درجات التشفير والحماية 2027
 </div>
 
 </div>
 
-<script>  const WORKER="https://dry-violet-4ace.leth-shhab59.workers.dev";  const $=id=>document.getElementById(id); const enc=new TextEncoder(); const dec=new TextDecoder();  const pw=()=>{   if(!$('pw').value){     alert('اكتب كلمة السر');     throw new Error('password_missing');   }   return $('pw').value; };  function tab(n){   document.querySelectorAll('.tabs button')   .forEach((b,i)=>b.classList.toggle('on',i===n));    document.querySelectorAll('.card')   .forEach((c,i)=>c.classList.toggle('on',i===n)); }  function fname(el){   const label=el.nextElementSibling;   if(label){     label.textContent=el.files[0]       ?el.files[0].name       :'اضغط لاختيار ملف';   } }  function copyOut(){   const v=$('msgOut').value;   if(v){     navigator.clipboard.writeText(v)     .then(()=>alert('تم النسخ'))     .catch(()=>alert('تعذّر النسخ'));   } }  async function copyCode(id){   const v=$(id).value;   if(!v)return alert('ماكو رمز للنسخ بعد');    try{     await navigator.clipboard.writeText(v);     alert('تم نسخ الرمز');   }catch(e){     $(id).select();     document.execCommand('copy');     alert('تم نسخ الرمز');   } }  // اشتقاق مفتاح التشفير  async function derive(salt){    const km=await crypto.subtle.importKey(     'raw',     enc.encode(pw()),     'PBKDF2',     false,     ['deriveBits']   );    const bits=new Uint8Array(     await crypto.subtle.deriveBits({       name:'PBKDF2',       salt:salt,       iterations:200000,       hash:'SHA-256'     },km,288)   );    return {     raw:bits.slice(0,32),     seed:new DataView(bits.buffer).getUint32(32)   }; }  const aesKey=(raw,usage,alg)=>   crypto.subtle.importKey('raw',raw,alg,false,usage);  // تشفير البيانات  async function sealBytes(data){    const salt=crypto.getRandomValues(new Uint8Array(16));   const iv=crypto.getRandomValues(new Uint8Array(12));    const {raw}=await derive(salt);    const k=await aesKey(raw,['encrypt'],'AES-GCM');    const ct=new Uint8Array(     await crypto.subtle.encrypt(       {name:'AES-GCM',iv:iv},       k,       data     )   );    const out=new Uint8Array(28+ct.length);    out.set(salt);   out.set(iv,16);   out.set(ct,28);    return out; }  // فك تشفير البيانات  async function openBytes(buf){    if(buf.length<44)     throw new Error('invalid_encrypted_data');    const salt=buf.slice(0,16);   const iv=buf.slice(16,28);    const {raw}=await derive(salt);    const k=await aesKey(raw,['decrypt'],'AES-GCM');    return new Uint8Array(     await crypto.subtle.decrypt(       {name:'AES-GCM',iv:iv},       k,       buf.slice(28)     )   ); }  const b64=u=>btoa(String.fromCharCode(...u));  const unb64=s=>   Uint8Array.from(atob(s.trim()),c=>c.charCodeAt(0));  // حفظ PNG  async function save(id,name){    const blob=await new Promise(     r=>$(id).toBlob(r,'image/png')   );    if(!blob)return alert('تعذّر إنشاء الصورة');    const a=document.createElement('a');   a.href=URL.createObjectURL(blob);   a.download=name;   a.click();    setTimeout(()=>URL.revokeObjectURL(a.href),3000); }  // رفع الملف إلى Worker  async function toCode(   canvasId,   infoId,   codeId,   uploadBlob=null,   uploadName='encrypted.png' ){    const c=$(canvasId);   const info=$(infoId);    if(c.width<=1)     return alert('شفّر الملف أولاً');    info.textContent='يتم الآن إنشاء كود مختصر...';   $(codeId).value='';    try{      const blob=uploadBlob ||       await new Promise(r=>c.toBlob(r,'image/png'));      if(!blob)throw new Error('empty_file');      const fd=new FormData();      fd.append('document',blob,uploadName);     fd.append('password',pw());      const r=await fetch(WORKER+'/upload',{       method:'POST',       body:fd     });      if(!r.ok)       throw new Error('upload_failed_'+r.status);      const j=await r.json();      if(!/^\d{30}$/.test(j.code||''))       throw new Error('invalid_code');      $(codeId).value=j.code;      info.textContent=       'تم الحفظ ✓ تاريخ الرفع: '+j.created+       ' | ينتهي: '+j.exp;    }catch(e){      info.textContent='تعذّر إكمال العملية.';      alert('تعذّر الرفع أو إنشاء الرمز. تأكد من إعدادات Worker.');    } }  // استرجاع الملف وكلمة السر  async function fromCode(codeId,fileId,isAudio=false){    const code=$(codeId).value.trim();    if(!/^\d{30}$/.test(code))     return alert('أدخل رمز الاسترجاع المكوّن من 30 رقماً');    $('recoverInfo').textContent='جارٍ استرجاع الملف...';    try{      const [r,pr]=await Promise.all([        fetch(WORKER+'/fetch?code='+encodeURIComponent(code)),        fetch(WORKER+'/fetch-password?code='+encodeURIComponent(code))      ]);      if(!r.ok||!pr.ok){        $('recoverInfo').textContent='تعذّر الاسترجاع.';        return alert('الرمز غير صحيح أو انتهت صلاحيته');      }      const recoveredPassword=await pr.text();      if(!recoveredPassword)       return alert('لم يتم العثور على كلمة السر');      $('pw').value=recoveredPassword;      const blob=await r.blob();      const filename=isAudio?'encrypted.png':'encrypted.enc';      const type=isAudio?'image/png':'application/octet-stream';      const f=new File([blob],filename,{type});      const dt=new DataTransfer();      dt.items.add(f);      $(fileId).files=dt.files;      fname($(fileId));      if(isAudio){        recBlob=null;        tab(2);        await decAud();      }else{        tab(1);        await decImg();      }      $('recoverInfo').textContent='تم استرجاع الملف بنجاح ✓';    }catch(e){      $('recoverInfo').textContent='حدث خطأ أثناء الاسترجاع.';      alert('تعذّر الاتصال بالخادم أو فك تشفير الملف');    } }  // تشفير الرسائل  async function encMsg(){    try{      const t=b64(       await sealBytes(enc.encode($('msg').value))     );      $('msgOut').value=t;    }catch(e){      alert('تعذّر تشفير الرسالة');    } }  // فك تشفير الرسائل  async function decMsg(){    try{      $('msgOut').value=dec.decode(       await openBytes(unb64($('msg').value))     );    }catch(e){      alert('كلمة السر غلط أو النص تالف');    } }  // تحميل الصور  const loadImg=f=>new Promise((res,rej)=>{    const i=new Image();    const objectUrl=URL.createObjectURL(f);    i.onload=()=>{     URL.revokeObjectURL(objectUrl);     res(i);   };    i.onerror=()=>{     URL.revokeObjectURL(objectUrl);     rej(new Error('image_load_failed'));   };    i.src=objectUrl;  });  // خوارزمية ترتيب البكسلات القديمة  function rng(s){    return()=>{      s|=0;      s=s+0x6D2B79F5|0;      let t=Math.imul(s^s>>>15,1|s);      t=t+Math.imul(t^t>>>7,61|t)^t;      return((t^t>>>14)>>>0)/4294967296;    }; }  function perm(n,seed){    const p=new Uint32Array(n).map((_,i)=>i);    const r=rng(seed);    for(let i=n-1;i>0;i--){      const j=Math.floor(r()*(i+1));      [p[i],p[j]]=[p[j],p[i]];    }    return p; }  async function ctr(raw,iv,data,mode){    const k=await aesKey(raw,[mode],'AES-CTR');    return new Uint8Array(     await crypto.subtle[mode](       {name:'AES-CTR',counter:iv,length:64},       k,       data     )   ); }  function paint(w,h,rgb){    const c=$('imgOut');    c.width=w;   c.height=h;    const x=c.getContext('2d');    const im=x.createImageData(w,h);    const o=im.data;    for(let i=0;i<w*h;i++){      o[i*4]=rgb[i*3];     o[i*4+1]=rgb[i*3+1];     o[i*4+2]=rgb[i*3+2];     o[i*4+3]=255;    }    x.putImageData(im,0,0); }  // تشفير الصور  let imgEncBlob=null;  async function encImg(){    const f=$('imgIn').files[0];    if(!f)return alert('اختر صورة');    if(f.name.toLowerCase().endsWith('.enc'))     return alert('اختر الصورة الأصلية وليس الملف المشفر');    try{      const im=await loadImg(f);      const w=im.width;     const h=im.height;      if(w<12)return alert('الصورة صغيرة');      const c=document.createElement('canvas');      c.width=w;     c.height=h;      const x=c.getContext('2d');      x.fillStyle='#fff';     x.fillRect(0,0,w,h);      x.drawImage(im,0,0);      const d=x.getImageData(0,0,w,h).data;      const n=w*h;      const salt=crypto.getRandomValues(new Uint8Array(16));     const iv=crypto.getRandomValues(new Uint8Array(16));      const {raw,seed}=await derive(salt);      const p=perm(n,seed);      const rgb=new Uint8Array(n*3);      for(let i=0;i<n;i++){        const s=p[i];        rgb[i*3]=d[s*4];       rgb[i*3+1]=d[s*4+1];       rgb[i*3+2]=d[s*4+2];      }      const e=await ctr(raw,iv,rgb,'encrypt');      const all=new Uint8Array(w*(h+1)*3);      all.set(salt);     all.set(iv,16);     all.set(e,w*3);      // نسخة PNG المشفرة القديمة      paint(w,h+1,all);      // تجهيز الملف الثنائي      const original=new Uint8Array(await f.arrayBuffer());      const mime=enc.encode(f.type||'application/octet-stream');      const payload=new Uint8Array(       2+mime.length+original.length     );      new DataView(payload.buffer).setUint16(0,mime.length);      payload.set(mime,2);      payload.set(original,2+mime.length);      // تشفير الصورة الأصلية مباشرة      const encrypted=await sealBytes(payload);      imgEncBlob=new Blob(       [encrypted],       {type:'application/octet-stream'}     );      // رفع ملف ENC      await toCode(       'imgOut',       'imgInfo',       'imgCode',       imgEncBlob,       'encrypted.enc'     );    }catch(e){      console.error(e);      alert('تعذّر تشفير الصورة');    } }  // فك تشفير الصور  async function decImg(){    const f=$('imgIn').files[0];    if(!f)return alert('اختر الملف المشفر');    try{      // الملفات الجديدة ENC      if(       f.name.toLowerCase().endsWith('.enc') ||       f.type==='application/octet-stream'     ){        const encrypted=new Uint8Array(await f.arrayBuffer());        const payload=await openBytes(encrypted);        const mimeLength=new DataView(         payload.buffer,         payload.byteOffset,         payload.byteLength       ).getUint16(0);        if(mimeLength<1||mimeLength>200)         throw new Error('invalid_mime');        const mime=dec.decode(payload.slice(2,2+mimeLength));        const original=payload.slice(2+mimeLength);        const blob=new Blob([original],{type:mime});        const im=await loadImg(blob);        const c=$('imgOut');        c.width=im.width;       c.height=im.height;        const x=c.getContext('2d');        x.clearRect(0,0,c.width,c.height);        x.drawImage(im,0,0);        return;     }      // توافق مع PNG القديمة      const im=await loadImg(f);      const w=im.width;     const h1=im.height;     const h=h1-1;      if(w<12||h<1)       throw new Error('invalid_image');      const n=w*h;      const c=document.createElement('canvas');      c.width=w;     c.height=h1;      const x=c.getContext('2d');      x.drawImage(im,0,0);      const d=x.getImageData(0,0,w,h1).data;      const rgb=new Uint8Array(w*h1*3);      for(let i=0;i<w*h1;i++){        rgb[i*3]=d[i*4];       rgb[i*3+1]=d[i*4+1];       rgb[i*3+2]=d[i*4+2];      }      const salt=rgb.slice(0,16);     const iv=rgb.slice(16,32);     const body=rgb.slice(w*3);      const {raw,seed}=await derive(salt);      const plain=await ctr(raw,iv,body,'decrypt');      const p=perm(n,seed);      const out=new Uint8Array(n*3);      for(let i=0;i<n;i++){        const s=p[i];        out[s*3]=plain[i*3];       out[s*3+1]=plain[i*3+1];       out[s*3+2]=plain[i*3+2];      }      paint(w,h,out);    }catch(e){      console.error(e);      alert('كلمة السر غلط أو الملف تالف');    } }  // تسجيل الصوت  let rec=null; let recBlob=null;  function toggleRec(){    const b=$('recBtn');    if(rec&&rec.state==='recording'){      rec.stop();      return;   }    if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia)     return alert('المتصفح ما يدعم التسجيل هنا');    navigator.mediaDevices.getUserMedia({audio:true})    .then(s=>{      const ch=[];      rec=new MediaRecorder(s);      rec.ondataavailable=e=>ch.push(e.data);      rec.onstop=()=>{        s.getTracks().forEach(t=>t.stop());        recBlob=new Blob(ch,{type:rec.mimeType});        b.textContent='🎙️ تسجيل جديد';        b.classList.remove('live');        $('aud').src=URL.createObjectURL(recBlob);        if(recBlob.size>300000)         alert('التسجيل طويل شوي، سجّل مقطع أقصر');      };      rec.start();      b.textContent='⏹ إيقاف التسجيل';      b.classList.add('live');    })    .catch(()=>{      alert('ما قدرت أفتح المايكروفون. اسمح له من الإعدادات');    }); }  // تشفير الصوت  const PAL=[   [0,0,0],   [255,255,255],   [120,72,36],   [205,170,125] ];  const S=3; const COLS=256;  async function encAud(){    const f=recBlob||$('audIn').files[0];    if(!f)return alert('سجّل صوت أو اختر ملف');    if(f.size>300000)     return alert('الملف كبير، استخدم مقطع قصير');    try{      const buf=new Uint8Array(await f.arrayBuffer());      const mime=enc.encode(f.type||'audio/mpeg');      const inner=new Uint8Array(       1+mime.length+buf.length     );      inner[0]=mime.length;      inner.set(mime,1);      inner.set(buf,1+mime.length);      const sealed=await sealBytes(inner);      const pl=new Uint8Array(4+sealed.length);      new DataView(pl.buffer).setUint32(0,sealed.length);      pl.set(sealed,4);      const syms=pl.length*4;      const rows=Math.ceil(syms/COLS);      const c=$('audOut');      c.width=COLS*S;     c.height=rows*S;      const x=c.getContext('2d');      x.fillStyle='#000';      x.fillRect(0,0,c.width,c.height);      for(let i=0;i<syms;i++){        const v=(pl[i>>2]>>((3-(i&3))*2))&3;        x.fillStyle='rgb('+PAL[v].join(',')+')';        x.fillRect(         (i%COLS)*S,         Math.floor(i/COLS)*S,         S,         S       );      }      await toCode('audOut','audInfo','audCode');    }catch(e){      console.error(e);      alert('تعذّر تشفير الصوت');    } }  // فك تشفير الصوت  async function decAud(){    const f=$('audIn').files[0];    if(!f)return alert('اختر صورة PNG المشفرة');    try{      const im=await loadImg(f);      const c=$('audOut');      c.width=im.width;     c.height=im.height;      const x=c.getContext('2d');      x.drawImage(im,0,0);      const sym=i=>{        const d=x.getImageData(         (i%COLS)*S+1,         Math.floor(i/COLS)*S+1,         1,1       ).data;        let b=0;       let bd=1e9;        PAL.forEach((p,k)=>{          const e=           (p[0]-d[0])**2+           (p[1]-d[1])**2+           (p[2]-d[2])**2;          if(e<bd){            bd=e;           b=k;          }        });        return b;     };      const byte=j=>       (sym(j*4)<<6)|       (sym(j*4+1)<<4)|       (sym(j*4+2)<<2)|       sym(j*4+3);      const len=(       (byte(0)<<24)|       (byte(1)<<16)|       (byte(2)<<8)|       byte(3)     )>>>0;      if(len>2e6||len<44)       throw new Error('invalid_audio_image');      const sealed=new Uint8Array(len);      for(let j=0;j<len;j++)       sealed[j]=byte(4+j);      const inner=await openBytes(sealed);      const ml=inner[0];      const mime=dec.decode(inner.slice(1,1+ml));      const audioBlob=new Blob(       [inner.slice(1+ml)],       {type:mime}     );      $('aud').src=URL.createObjectURL(audioBlob);      $('aud').play().catch(()=>{});    }catch(e){      console.error(e);      alert('كلمة السر غلط أو الصورة تالفة');    } }  </script>
+<script>  const WORKER="https://dry-violet-4ace.leth-shhab59.workers.dev";  const $=id=>document.getElementById(id); const enc=new TextEncoder(); const dec=new TextDecoder();  let imgEncBlob=null; let rec=null; let recBlob=null; let audioUrl=null;  /* كلمة السر */  function pw(){   if(!$('pw').value){     alert('اكتب كلمة السر');     throw new Error('password_missing');   }   return $('pw').value; }  /* التبويبات */  function tab(n){   document.querySelectorAll('.tabs button')     .forEach((b,i)=>b.classList.toggle('on',i===n));    document.querySelectorAll('.card')     .forEach((c,i)=>c.classList.toggle('on',i===n)); }  /* اسم الملف */  function fname(el){   const label=el.nextElementSibling;   if(label){     label.textContent=el.files[0]       ?el.files[0].name       :'اضغط لاختيار ملف';   } }  /* نسخ النتيجة */  async function copyOut(){   const v=$('msgOut').value;   if(!v)return;    try{     await navigator.clipboard.writeText(v);     alert('تم النسخ');   }catch(e){     alert('تعذّر النسخ');   } }  async function copyCode(id){   const v=$(id).value;   if(!v)return alert('ماكو رمز للنسخ بعد');    try{     await navigator.clipboard.writeText(v);     alert('تم نسخ الرمز');   }catch(e){     $(id).select();     document.execCommand('copy');     alert('تم نسخ الرمز');   } }  /* اشتقاق مفتاح التشفير */  async function derive(salt){    const km=await crypto.subtle.importKey(     'raw',     enc.encode(pw()),     'PBKDF2',     false,     ['deriveBits']   );    const bits=new Uint8Array(     await crypto.subtle.deriveBits({       name:'PBKDF2',       salt:salt,       iterations:200000,       hash:'SHA-256'     },km,288)   );    return {     raw:bits.slice(0,32),     seed:new DataView(bits.buffer).getUint32(32)   }; }  const aesKey=(raw,usage,alg)=>   crypto.subtle.importKey('raw',raw,alg,false,usage);  /* تشفير البيانات */  async function sealBytes(data){    const salt=crypto.getRandomValues(new Uint8Array(16));   const iv=crypto.getRandomValues(new Uint8Array(12));    const {raw}=await derive(salt);    const k=await aesKey(raw,['encrypt'],'AES-GCM');    const ct=new Uint8Array(     await crypto.subtle.encrypt(       {name:'AES-GCM',iv:iv},       k,       data     )   );    const out=new Uint8Array(28+ct.length);    out.set(salt);   out.set(iv,16);   out.set(ct,28);    return out; }  /* فك تشفير البيانات */  async function openBytes(buf){    if(buf.length<44)     throw new Error('invalid_encrypted_data');    const salt=buf.slice(0,16);   const iv=buf.slice(16,28);    const {raw}=await derive(salt);    const k=await aesKey(raw,['decrypt'],'AES-GCM');    return new Uint8Array(     await crypto.subtle.decrypt(       {name:'AES-GCM',iv:iv},       k,       buf.slice(28)     )   ); }  const b64=u=>btoa(String.fromCharCode(...u));  const unb64=s=>   Uint8Array.from(atob(s.trim()),c=>c.charCodeAt(0));  /* حفظ PNG */  async function save(id,name){    const blob=await new Promise(     r=>$(id).toBlob(r,'image/png')   );    if(!blob)return alert('تعذّر إنشاء الصورة');    const a=document.createElement('a');   a.href=URL.createObjectURL(blob);   a.download=name;   a.click();    setTimeout(()=>URL.revokeObjectURL(a.href),3000); }  /* رفع الملف إلى Worker */  async function toCode(   canvasId,   infoId,   codeId,   uploadBlob=null,   uploadName='encrypted.png' ){    const c=$(canvasId);   const info=$(infoId);    if(c.width<=1)     return alert('شفّر الملف أولاً');    info.textContent='يتم إنشاء رمز الاسترجاع...';   $(codeId).value='';    try{      const blob=uploadBlob ||       await new Promise(r=>c.toBlob(r,'image/png'));      if(!blob)throw new Error('empty_file');      const fd=new FormData();      fd.append('document',blob,uploadName);     fd.append('password',pw());      const r=await fetch(WORKER+'/upload',{       method:'POST',       body:fd     });      if(!r.ok)       throw new Error('upload_failed_'+r.status);      const j=await r.json();      if(!/^\d{30}$/.test(j.code||''))       throw new Error('invalid_code');      $(codeId).value=j.code;      info.textContent=       'تم الحفظ ✓: '+(j.created||'')+       ' | ينتهي: '+(j.exp||'');    }catch(e){      console.error(e);     info.textContent='تعذّر إكمال العملية.';     alert('تعذّر إنشاء الرمز. تأكد من إعدادات Worker.');   } }  /* استرجاع الملف وكلمة السر */  async function fromCode(codeId,fileId,isAudio=false){    const code=$(codeId).value.trim();    if(!/^\d{30}$/.test(code))     return alert('أدخل رمز الاسترجاع المكوّن من 30 رقماً');    $('recoverInfo').textContent='جارٍ استرجاع الملف...';    try{      const [r,pr]=await Promise.all([        fetch(WORKER+'/fetch?code='+encodeURIComponent(code)),        fetch(WORKER+'/fetch-password?code='+encodeURIComponent(code))      ]);      if(!r.ok||!pr.ok){       $('recoverInfo').textContent='تعذّر الاسترجاع.';       return alert('الرمز غير صحيح أو انتهت صلاحيته');     }      const recoveredPassword=await pr.text();      if(!recoveredPassword)       return alert('لم يتم العثور على كلمة السر');      $('pw').value=recoveredPassword;      const blob=await r.blob();      const filename=isAudio?'encrypted.png':'encrypted.enc';     const type=isAudio?'image/png':'application/octet-stream';      const f=new File([blob],filename,{type});      const dt=new DataTransfer();     dt.items.add(f);      $(fileId).files=dt.files;      fname($(fileId));      if(isAudio){        recBlob=null;       tab(2);       await decAud();      }else{        tab(1);       await decImg();      }      $('recoverInfo').textContent='تم استرجاع الملف بنجاح ✓';    }catch(e){      console.error(e);      $('recoverInfo').textContent='حدث خطأ أثناء الاسترجاع.';     alert('تعذّر الاتصال بالخادم أو فك تشفير الملف');   } }  /* تشفير الرسائل */  async function encMsg(){    try{      const t=b64(       await sealBytes(enc.encode($('msg').value))     );      $('msgOut').value=t;    }catch(e){      console.error(e);     alert('تعذّر تشفير الرسالة');   } }  /* فك تشفير الرسائل */  async function decMsg(){    try{      $('msgOut').value=dec.decode(       await openBytes(unb64($('msg').value))     );    }catch(e){      console.error(e);     alert('كلمة السر غلط أو النص تالف');   } }  /* تحميل الصور */  const loadImg=f=>new Promise((res,rej)=>{    const i=new Image();   const objectUrl=URL.createObjectURL(f);    i.onload=()=>{     URL.revokeObjectURL(objectUrl);     res(i);   };    i.onerror=()=>{     URL.revokeObjectURL(objectUrl);     rej(new Error('image_load_failed'));   };    i.src=objectUrl; });  /* خوارزمية ترتيب البكسلات القديمة */  function rng(s){    return()=>{      s|=0;     s=s+0x6D2B79F5|0;      let t=Math.imul(s^s>>>15,1|s);      t=t+Math.imul(t^t>>>7,61|t)^t;      return((t^t>>>14)>>>0)/4294967296;   }; }  function perm(n,seed){    const p=new Uint32Array(n).map((_,i)=>i);    const r=rng(seed);    for(let i=n-1;i>0;i--){      const j=Math.floor(r()*(i+1));      [p[i],p[j]]=[p[j],p[i]];   }    return p; }  async function ctr(raw,iv,data,mode){    const k=await aesKey(raw,[mode],'AES-CTR');    return new Uint8Array(     await crypto.subtle[mode](       {name:'AES-CTR',counter:iv,length:64},       k,       data     )   ); }  /* رسم الصورة */  function paint(w,h,rgb){    const c=$('imgOut');    c.width=w;   c.height=h;    const x=c.getContext('2d');   const im=x.createImageData(w,h);   const o=im.data;    for(let i=0;i<w*h;i++){      o[i*4]=rgb[i*3];     o[i*4+1]=rgb[i*3+1];     o[i*4+2]=rgb[i*3+2];     o[i*4+3]=255;   }    x.putImageData(im,0,0); }  /* تشفير الصور */  async function encImg(){    const f=$('imgIn').files[0];    if(!f)return alert('اختر صورة');    if(f.name.toLowerCase().endsWith('.enc'))     return alert('اختر الصورة الأصلية وليس الملف المشفر');    try{      const im=await loadImg(f);      const w=im.width;     const h=im.height;      if(w<12)return alert('الصورة صغيرة');      const c=document.createElement('canvas');      c.width=w;     c.height=h;      const x=c.getContext('2d');      x.fillStyle='#fff';     x.fillRect(0,0,w,h);     x.drawImage(im,0,0);      const d=x.getImageData(0,0,w,h).data;      const n=w*h;      const salt=crypto.getRandomValues(new Uint8Array(16));     const iv=crypto.getRandomValues(new Uint8Array(16));      const {raw,seed}=await derive(salt);      const p=perm(n,seed);      const rgb=new Uint8Array(n*3);      for(let i=0;i<n;i++){        const s=p[i];        rgb[i*3]=d[s*4];       rgb[i*3+1]=d[s*4+1];       rgb[i*3+2]=d[s*4+2];     }      const e=await ctr(raw,iv,rgb,'encrypt');      const all=new Uint8Array(w*(h+1)*3);      all.set(salt);     all.set(iv,16);     all.set(e,w*3);      /* نسخة PNG المشفرة القديمة */      paint(w,h+1,all);      /* تجهيز الملف الثنائي */      const original=new Uint8Array(await f.arrayBuffer());      const mime=enc.encode(f.type||'application/octet-stream');      const payload=new Uint8Array(       2+mime.length+original.length     );      new DataView(payload.buffer).setUint16(0,mime.length);      payload.set(mime,2);     payload.set(original,2+mime.length);      /* تشفير الصورة الأصلية مباشرة */      const encrypted=await sealBytes(payload);      imgEncBlob=new Blob(       [encrypted],       {type:'application/octet-stream'}     );      /* رفع ملف ENC */      await toCode(       'imgOut',       'imgInfo',       'imgCode',       imgEncBlob,       'encrypted.enc'     );    }catch(e){      console.error(e);     alert('تعذّر تشفير الصورة');   } }  /* فك تشفير الصور */  async function decImg(){    const f=$('imgIn').files[0];    if(!f)return alert('اختر الملف المشفر');    try{      /* الملفات الجديدة ENC */      if(       f.name.toLowerCase().endsWith('.enc') ||       f.type==='application/octet-stream'     ){        const encrypted=new Uint8Array(await f.arrayBuffer());        const payload=await openBytes(encrypted);        if(payload.length<3)         throw new Error('invalid_payload');        const mimeLength=new DataView(         payload.buffer,         payload.byteOffset,         payload.byteLength       ).getUint16(0);        if(mimeLength<1||mimeLength>200)         throw new Error('invalid_mime');        const mime=dec.decode(payload.slice(2,2+mimeLength));        const original=payload.slice(2+mimeLength);        const blob=new Blob([original],{type:mime});        const im=await loadImg(blob);        const c=$('imgOut');        c.width=im.width;       c.height=im.height;        const x=c.getContext('2d');        x.clearRect(0,0,c.width,c.height);       x.drawImage(im,0,0);        return;     }      /* توافق مع PNG القديمة */      const im=await loadImg(f);      const w=im.width;     const h1=im.height;     const h=h1-1;      if(w<12||h<1)       throw new Error('invalid_image');      const n=w*h;      const c=document.createElement('canvas');      c.width=w;     c.height=h1;      const x=c.getContext('2d');      x.drawImage(im,0,0);      const d=x.getImageData(0,0,w,h1).data;      const rgb=new Uint8Array(w*h1*3);      for(let i=0;i<w*h1;i++){        rgb[i*3]=d[i*4];       rgb[i*3+1]=d[i*4+1];       rgb[i*3+2]=d[i*4+2];     }      const salt=rgb.slice(0,16);     const iv=rgb.slice(16,32);     const body=rgb.slice(w*3);      const {raw,seed}=await derive(salt);      const plain=await ctr(raw,iv,body,'decrypt');      const p=perm(n,seed);      const out=new Uint8Array(n*3);      for(let i=0;i<n;i++){        const s=p[i];        out[s*3]=plain[i*3];       out[s*3+1]=plain[i*3+1];       out[s*3+2]=plain[i*3+2];     }      paint(w,h,out);    }catch(e){      console.error(e);     alert('كلمة السر غلط أو الملف تالف');   } }  /* تسجيل الصوت */  function toggleRec(){    const b=$('recBtn');    if(rec&&rec.state==='recording'){     rec.stop();     return;   }    if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia)     return alert('المتصفح ما يدعم التسجيل هنا. افتح الموقع عبر HTTPS');    navigator.mediaDevices.getUserMedia({audio:true})    .then(s=>{      const ch=[];      rec=new MediaRecorder(s);      rec.ondataavailable=e=>{       if(e.data.size)ch.push(e.data);     };      rec.onstop=()=>{        s.getTracks().forEach(t=>t.stop());        recBlob=new Blob(ch,{type:rec.mimeType||'audio/webm'});        b.textContent='🎙️ تسجيل جديد';       b.classList.remove('live');        if(audioUrl)URL.revokeObjectURL(audioUrl);        audioUrl=URL.createObjectURL(recBlob);        $('aud').src=audioUrl;        if(recBlob.size>300000)         alert('التسجيل طويل شوي، سجّل مقطع أقصر');     };      rec.start();      b.textContent='⏹ إيقاف التسجيل';     b.classList.add('live');    })    .catch(e=>{      console.error(e);     alert('ما قدرت أفتح المايكروفون. اسمح له من إعدادات المتصفح');   }); }  /* نظام إخفاء الصوت داخل PNG */  const PAL=[   [0,0,0],   [255,255,255],   [120,72,36],   [205,170,125] ];  const S=3; const COLS=256;  /* تشفير الصوت */  async function encAud(){    const f=recBlob||$('audIn').files[0];    if(!f)return alert('سجّل صوت أو اختر ملف');    if(f.size>300000)     return alert('الملف كبير، استخدم مقطع قصير');    try{      const buf=new Uint8Array(await f.arrayBuffer());      const mime=enc.encode(f.type||'audio/mpeg');      if(mime.length>255)       throw new Error('mime_too_long');      const inner=new Uint8Array(       1+mime.length+buf.length     );      inner[0]=mime.length;      inner.set(mime,1);     inner.set(buf,1+mime.length);      const sealed=await sealBytes(inner);      const pl=new Uint8Array(4+sealed.length);      new DataView(pl.buffer).setUint32(0,sealed.length);      pl.set(sealed,4);      const syms=pl.length*4;      const rows=Math.ceil(syms/COLS);      const c=$('audOut');      c.width=COLS*S;     c.height=rows*S;      const x=c.getContext('2d');      x.fillStyle='#000';     x.fillRect(0,0,c.width,c.height);      for(let i=0;i<syms;i++){        const v=(pl[i>>2]>>((3-(i&3))*2))&3;        x.fillStyle='rgb('+PAL[v].join(',')+')';        x.fillRect(         (i%COLS)*S,         Math.floor(i/COLS)*S,         S,         S       );     }      await toCode('audOut','audInfo','audCode');    }catch(e){      console.error(e);     alert('تعذّر تشفير الصوت');   } }  /* فك تشفير الصوت */  async function decAud(){    const f=$('audIn').files[0];    if(!f)return alert('اختر صورة PNG المشفرة');    try{      const im=await loadImg(f);      const c=$('audOut');      c.width=im.width;     c.height=im.height;      const x=c.getContext('2d');      x.drawImage(im,0,0);      const sym=i=>{        const d=x.getImageData(         (i%COLS)*S+1,         Math.floor(i/COLS)*S+1,         1,1       ).data;        let b=0;       let bd=1e9;        PAL.forEach((p,k)=>{          const e=           (p[0]-d[0])**2+           (p[1]-d[1])**2+           (p[2]-d[2])**2;          if(e<bd){           bd=e;           b=k;         }       });        return b;     };      const byte=j=>       (sym(j*4)<<6)|       (sym(j*4+1)<<4)|       (sym(j*4+2)<<2)|       sym(j*4+3);      const len=(       (byte(0)<<24)|       (byte(1)<<16)|       (byte(2)<<8)|       byte(3)     )>>>0;      if(len>2e6||len<44)       throw new Error('invalid_audio_image');      const requiredSymbols=(len+4)*4;      if(requiredSymbols>Math.floor(im.width/S)*Math.ceil(im.height/S)*1)       throw new Error('image_too_small');      const sealed=new Uint8Array(len);      for(let j=0;j<len;j++)       sealed[j]=byte(4+j);      const inner=await openBytes(sealed);      const ml=inner[0];      if(ml<1||ml+1>inner.length)       throw new Error('invalid_audio_data');      const mime=dec.decode(inner.slice(1,1+ml));      const audioBlob=new Blob(       [inner.slice(1+ml)],       {type:mime}     );      if(audioUrl)URL.revokeObjectURL(audioUrl);      audioUrl=URL.createObjectURL(audioBlob);      $('aud').src=audioUrl;      $('aud').play().catch(()=>{});    }catch(e){      console.error(e);     alert('كلمة السر غلط أو الصورة تالفة');   } }  </script>
 
 </body> </html>
